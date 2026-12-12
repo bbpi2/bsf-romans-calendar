@@ -63,6 +63,8 @@ The banners in `docs/images/` are resized copies of the originals in `assets/`, 
 
 Each page follows the device's light or dark setting. The button in the top right switches theme, and that browser remembers it.
 
+Above the filters, one tile per `type` counts down to the next event of that type.
+
 Past events are hidden automatically, using the `Australia/Melbourne` time zone.
 
 If `events.csv` is lost, `node build.mjs --restore` recreates it from the last build with the leader password.

@@ -29,6 +29,12 @@ a { color:inherit; }
 form { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 input { font:inherit; padding:6px 16px; border-radius:99px; border:1px solid color-mix(in srgb,var(--text) 18%,transparent); background:var(--card); color:var(--text); }
 form p { flex-basis:100%; }
+#next { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; margin-bottom:24px; }
+.tile { display:flex; gap:16px; align-items:center; background:var(--card); padding:16px; border-radius:18px; border-left:6px solid var(--accent); box-shadow:0 4px 20px #0000000d; }
+.tile > div:last-child { min-width:0; }
+.tile p { margin:0; color:var(--text); }
+.tile .when { font-size:1.6rem; font-weight:700; line-height:1.3; }
+.tile .title { color:var(--muted); font-size:.95rem; line-height:1.35; }
 main { position:relative; padding-top:56px; }
 .theme { position:absolute; top:10px; right:16px; display:grid; place-items:center; width:36px; height:36px; padding:0; }
 .banner { display:block; margin-bottom:24px; }
