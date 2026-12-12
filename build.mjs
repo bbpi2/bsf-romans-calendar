@@ -17,18 +17,20 @@ const restoring = args[0] === "--restore";
 if (restoring) args.shift();
 const [csvPath = "events.csv", dataDir = "docs/data"] = args;
 
+// Returns the rows with leaderOnly as a boolean. Throws on anything that could publish a leader event by mistake.
 function parse(text) {
   const { data, errors, meta } = Papa.parse(text, { header: true, skipEmptyLines: "greedy" });
   if (meta.fields?.join() !== HEADER.join()) throw new Error(`Header must be exactly: ${HEADER.join()}`);
   if (errors.length) throw new Error(`Row ${errors[0].row + 1}: ${errors[0].message}`);
-  data.forEach((row, i) => {
+  return data.map((row, i) => {
     const where = `Row ${i + 1} (${row.title})`;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(row.date)) throw new Error(`${where}: date must be YYYY-MM-DD, got "${row.date}"`);
-    if (!["TRUE", "FALSE", ""].includes(row.leaderOnly.trim().toUpperCase())) {
+    const leaderOnly = row.leaderOnly.trim().toUpperCase();
+    if (!["TRUE", "FALSE", ""].includes(leaderOnly)) {
       throw new Error(`${where}: leaderOnly must be TRUE or FALSE, got "${row.leaderOnly}"`);
     }
+    return { ...row, leaderOnly: leaderOnly === "TRUE" };
   });
-  return data;
 }
 
 function ask(question) {
@@ -53,24 +55,21 @@ async function getPassword(confirm) {
 const deriveKey = (password, salt, iterations) => pbkdf2Sync(password, salt, iterations, 32, "sha256");
 
 async function build() {
-  const text = readFileSync(csvPath, "utf8").replace(/^﻿/, "");
-  const rows = parse(text);
+  const rows = parse(readFileSync(csvPath, "utf8").replace(/^﻿/, ""));
 
   const password = await getPassword(true);
   if (password.length < MIN_PASSWORD) throw new Error(`Password must be at least ${MIN_PASSWORD} characters.`);
 
-  const fields = HEADER.filter(f => f !== "leaderOnly");
-  const members = rows.filter(r => r.leaderOnly.trim().toUpperCase() !== "TRUE");
-  const membersCsv = Papa.unparse({ fields, data: members.map(r => fields.map(f => r[f])) }, { newline: "\n" });
+  const members = rows.filter(r => !r.leaderOnly).map(({ leaderOnly, ...event }) => event);
 
   const salt = randomBytes(16);
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", deriveKey(password, salt, ITERATIONS), iv);
   // The browser's WebCrypto expects the auth tag appended to the ciphertext.
-  const data = Buffer.concat([cipher.update(text, "utf8"), cipher.final(), cipher.getAuthTag()]);
+  const data = Buffer.concat([cipher.update(JSON.stringify(rows), "utf8"), cipher.final(), cipher.getAuthTag()]);
 
   mkdirSync(dataDir, { recursive: true });
-  writeFileSync(join(dataDir, "members.csv"), membersCsv + "\n");
+  writeFileSync(join(dataDir, "members.json"), JSON.stringify(members, null, 1) + "\n");
   writeFileSync(join(dataDir, "leaders.json"), JSON.stringify({
     iterations: ITERATIONS,
     salt: salt.toString("base64"),
@@ -86,13 +85,14 @@ async function restore() {
   const [salt, iv, data] = [file.salt, file.iv, file.data].map(v => Buffer.from(v, "base64"));
   const decipher = createDecipheriv("aes-256-gcm", deriveKey(await getPassword(false), salt, file.iterations), iv);
   decipher.setAuthTag(data.subarray(-16));
-  let text;
+  let json;
   try {
-    text = Buffer.concat([decipher.update(data.subarray(0, -16)), decipher.final()]);
+    json = Buffer.concat([decipher.update(data.subarray(0, -16)), decipher.final()]);
   } catch {
     throw new Error("Wrong password.");
   }
-  writeFileSync(csvPath, text, { flag: "wx" });
+  const rows = JSON.parse(json).map(r => ({ ...r, leaderOnly: r.leaderOnly ? "TRUE" : "FALSE" }));
+  writeFileSync(csvPath, Papa.unparse(rows, { columns: HEADER, newline: "\n" }) + "\n", { flag: "wx" });
   console.log(`Restored ${csvPath}`);
 }
 

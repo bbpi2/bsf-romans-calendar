@@ -14,12 +14,12 @@ flowchart TD
     end
 
     subgraph pages["docs/ (public, served by GitHub Pages)"]
-        members["data/members.csv<br/>member events only"]
+        members["data/members.json<br/>member events only"]
         leaders["data/leaders.json<br/>all events, encrypted"]
         index["index.html"]
         member["member.html"]
         leader["leader.html"]
-        js["calendar.js<br/>draws the list and location filters"]
+        js["calendar.js<br/>draws the tiles, list and location filters"]
     end
 
     csv --> build
@@ -84,8 +84,9 @@ Made while planning with Claude Code, December 2026.
 | Leader data is encrypted, not just hidden behind a prompt | A browser-only password check can be bypassed by downloading the data file |
 | Build locally, not in CI | CI would need the plaintext CSV in the repo |
 | One CSV with a `leaderOnly` column | One place to edit. Leaders see everything, members see a subset |
-| `id` and `endDate` columns removed | Nothing used `id`, and events are single-day |
+| No `id`, end date or time columns | Nothing used them, and events are single-day |
 | The build stops on a bad header or `leaderOnly` value | A typo should not publish a leader event |
+| The site loads no third-party scripts | An outside script on the Leader page could read the password |
 
 Encryption is AES-256-GCM with a PBKDF2-SHA256 key (600,000 iterations). The password is not stored anywhere.
 
@@ -96,5 +97,5 @@ The Leader page keeps casual readers out, but it is not a login system. Don't pu
 - All leaders share one password, so access can't be tracked or removed for one person.
 - The encrypted file is public, so anyone can try guessing the password offline. Use a passphrase of four or more random words.
 - Changing the password protects later builds only. Older versions in git history, or already downloaded, still open with the old one.
-- Leader events must not be named elsewhere in the repo, including commit messages.
+- Event type names, such as `Finance Report`, are public in this repo. Keep the titles, dates and details of leader events out of it, including commit messages.
 - `events.csv` is not in git. Keep your own backup.

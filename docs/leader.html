@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Leader events · BSF Romans</title>
-<link rel="stylesheet" href="style.css?v=6">
-<script src="theme.js?v=4"></script>
+<link rel="stylesheet" href="style.css?v=7">
+<script src="theme.js?v=5"></script>
 </head>
 <body>
 <main>
@@ -26,7 +26,6 @@
   <div id="list"></div>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/papaparse@5/papaparse.min.js"></script>
 <script type="module">
   const form = document.querySelector("form");
   const status = document.querySelector("#status");
@@ -38,7 +37,7 @@
       { name: "PBKDF2", hash: "SHA-256", salt: bytes(file.salt), iterations: file.iterations },
       material, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
     const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(file.iv) }, key, bytes(file.data));
-    return new TextDecoder().decode(plain);
+    return JSON.parse(new TextDecoder().decode(plain));
   }
 
   form.addEventListener("submit", async event => {
@@ -54,11 +53,11 @@
     try {
       const res = await fetch("data/leaders.json", { cache: "no-cache" });
       if (!res.ok) throw new Error(`leaders.json returned ${res.status}`);
-      const csv = await decrypt(await res.json(), form.password.value);
+      const rows = await decrypt(await res.json(), form.password.value);
       // The timestamp stops the browser reusing an old copy of the script.
       const { showCalendar } = await import(`./calendar.js?t=${Date.now()}`);
       form.hidden = true;
-      showCalendar(csv);
+      showCalendar(rows);
     } catch (err) {
       console.error(err);
       // AES-GCM throws OperationError when the key is wrong.

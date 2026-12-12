@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Member events · BSF Romans</title>
-<link rel="stylesheet" href="style.css?v=6">
-<script src="theme.js?v=4"></script>
+<link rel="stylesheet" href="style.css?v=7">
+<script src="theme.js?v=5"></script>
 </head>
 <body>
 <main>
@@ -20,17 +20,16 @@
   <div id="list"></div>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/papaparse@5/papaparse.min.js"></script>
 <script type="module">
   // The timestamp stops the browser reusing an old copy of the script.
   const calendar = import(`./calendar.js?t=${Date.now()}`);
 
-  fetch("data/members.csv", { cache: "no-cache" })
+  fetch("data/members.json", { cache: "no-cache" })
     .then(res => {
-      if (!res.ok) throw new Error(`members.csv returned ${res.status}`);
-      return res.text();
+      if (!res.ok) throw new Error(`members.json returned ${res.status}`);
+      return res.json();
     })
-    .then(async csv => (await calendar).showCalendar(csv))
+    .then(async rows => (await calendar).showCalendar(rows))
     .catch(err => {
       console.error(err);
       list.textContent = "Couldn't load events.";
