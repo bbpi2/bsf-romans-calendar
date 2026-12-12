@@ -1,7 +1,7 @@
-:root { --bg:#f7f5f2; --card:#fff; --text:#1c1b22; --muted:#6b6875; color-scheme:light; }
-@media (prefers-color-scheme: dark) {
-  :root { --bg:#121117; --card:#1d1b25; --text:#f1eff6; --muted:#a19dae; color-scheme:dark; }
-}
+/* Colors taken from the BSF Romans banners in images/. */
+:root { color-scheme:light dark; --bg:light-dark(#f7eedf,#515b68); --card:light-dark(#fffaf1,#434c58); --text:light-dark(#252a24,#f7eedf); --muted:light-dark(#5c6058,#ded7c9); --primary:light-dark(#a85445,#f7eedf); --on-primary:light-dark(#fff,#252a24); }
+:root[data-theme="light"] { color-scheme:light; }
+:root[data-theme="dark"] { color-scheme:dark; }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 system-ui,sans-serif; }
 main { max-width:760px; margin:auto; padding:48px 16px; }
@@ -9,22 +9,34 @@ h1 { font-size:clamp(2rem,6vw,3rem); margin:0 0 24px; letter-spacing:-.03em; }
 h2 { font-size:.85rem; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); margin:36px 0 12px; }
 nav { display:flex; flex-wrap:wrap; gap:8px; }
 button { font:inherit; padding:6px 16px; border-radius:99px; border:1px solid color-mix(in srgb,var(--text) 18%,transparent); background:transparent; color:var(--text); cursor:pointer; }
-button[aria-pressed="true"] { background:var(--text); color:var(--bg); }
+button[aria-pressed="true"] { background:var(--primary); border-color:var(--primary); color:var(--on-primary); }
 article { display:flex; gap:20px; align-items:center; background:var(--card); padding:18px; margin-bottom:12px; border-radius:18px; box-shadow:0 4px 20px #0000000d; transition:transform .2s; }
 article:hover { transform:translateY(-3px); }
 @media (prefers-reduced-motion: reduce) { article { transition:none; } article:hover { transform:none; } }
-.date { flex:none; width:64px; padding:8px 0; border-radius:14px; text-align:center; color:#fff; background:var(--accent); }
+.date { flex:none; width:64px; padding:8px 0; border-radius:14px; text-align:center; color:var(--on-accent); background:var(--accent); }
 .date b { display:block; font-size:1.6rem; line-height:1.1; }
 article > div:last-child { min-width:0; }
 h3 { margin:0; font-size:1.15rem; }
 p { margin:2px 0 0; color:var(--muted); }
-small { color:var(--accent); font-weight:700; }
+.description { margin-top:6px; color:var(--text); white-space:pre-line; overflow-wrap:anywhere; }
+small { color:color-mix(in srgb,var(--accent) 45%,var(--text)); font-weight:700; }
 [hidden] { display:none !important; }
 a { color:inherit; }
 .back { display:inline-block; margin-bottom:12px; color:var(--muted); }
 .choices { display:flex; flex-wrap:wrap; gap:16px; }
 .choices a { flex:1 1 220px; padding:32px; border-radius:18px; background:var(--card); box-shadow:0 4px 20px #0000000d; text-align:center; font-size:1.3rem; font-weight:700; text-decoration:none; }
-.choices a:hover, .choices a:focus-visible { background:var(--text); color:var(--bg); }
+.choices a:hover, .choices a:focus-visible { background:var(--primary); color:var(--on-primary); }
 form { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 input { font:inherit; padding:6px 16px; border-radius:99px; border:1px solid color-mix(in srgb,var(--text) 18%,transparent); background:var(--card); color:var(--text); }
 form p { flex-basis:100%; }
+main { position:relative; padding-top:56px; }
+.theme { position:absolute; top:10px; right:16px; display:grid; place-items:center; width:36px; height:36px; padding:0; }
+.banner { display:block; margin-bottom:24px; }
+.banner img { display:block; width:100%; height:auto; }
+/* Show the banner that matches the theme, whether it comes from the device or the button. */
+.banner .for-dark, :root[data-theme="dark"] .banner .for-light { display:none; }
+:root[data-theme="dark"] .banner .for-dark { display:block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .banner .for-light { display:none; }
+  :root:not([data-theme="light"]) .banner .for-dark { display:block; }
+}

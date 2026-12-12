@@ -21,4 +21,5 @@ Static site served by GitHub Pages from `docs/`; no backend. `build.mjs` turns t
 - The encryption parameters in `build.mjs` and `docs/leader.html` must stay in step.
 - A column change touches `HEADER` in `build.mjs`, `docs/calendar.js` and the README table.
 - Filter buttons are generated from `place` values (split on ` / `). `colors` in `docs/calendar.js` only sets card colors by `type`.
+- When `docs/style.css` or `docs/theme.js` changes, raise their `?v=` number in all three pages.
 - `docs/calendar.js` is an ES module, imported with a timestamp query so it is never served from cache.

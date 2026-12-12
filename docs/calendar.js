@@ -1,6 +1,9 @@
 // Renders the event list from CSV text. Shared by member.html and leader.html.
 const TIMEZONE = "Australia/Melbourne"; // time zone of the events
-const colors = { Community:"#0f8a6d", Music:"#7c4ddb", Workshop:"#d1582b" };
+// Date box color and the text color on it, per event type.
+const INK = "#252a24";
+const colors = { Community:["#9daa90", INK], Music:["#9cb1bc", INK], Workshop:["#a85445", "#fff"] };
+const OTHER = ["#bba387", INK];
 
 const nav = document.querySelector("nav");
 const list = document.querySelector("#list");
@@ -17,17 +20,17 @@ function render(filter) {
   let month = "";
   const shown = events
     .filter(e => filter === "All" || placesOf(e).includes(filter))
-    .sort((a, b) => (a.date + (a.startTime || "")).localeCompare(b.date + (b.startTime || "")));
+    .sort((a, b) => a.date.localeCompare(b.date));
 
   shown.forEach(e => {
     const d = new Date(e.date + "T00:00");
     const m = fmt(d, { month:"long", year:"numeric" });
     if (m !== month) list.insertAdjacentHTML("beforeend", `<h2>${month = m}</h2>`);
-    const time = [e.startTime, e.startTime && e.endTime].filter(Boolean).join("–");
+    const [accent, onAccent] = colors[e.type] || OTHER;
     list.insertAdjacentHTML("beforeend", `
-      <article style="--accent:${colors[e.type] || "#6b6875"}">
+      <article style="--accent:${accent}; --on-accent:${onAccent}">
         <div class="date"><b>${d.getDate()}</b>${fmt(d, { weekday:"short" })}</div>
-        <div><small>${esc(e.type)}${isLeaderOnly(e) ? " · Leader" : ""}</small><h3>${esc(e.title)}</h3><p>${esc([time, e.place].filter(Boolean).join(" · "))}</p></div>
+        <div><small>${esc(e.type)}${isLeaderOnly(e) ? " · Leader" : ""}</small><h3>${esc(e.title)}</h3><p>${esc(e.place)}</p>${e.description ? `<p class="description">${esc(e.description)}</p>` : ""}</div>
       </article>`);
   });
 

@@ -8,7 +8,7 @@ import { createInterface } from "node:readline";
 import { Writable } from "node:stream";
 import Papa from "papaparse";
 
-const HEADER = ["date", "startTime", "endTime", "title", "place", "type", "leaderOnly"];
+const HEADER = ["date", "title", "description", "place", "type", "leaderOnly"];
 const ITERATIONS = 600_000;
 const MIN_PASSWORD = 4;
 

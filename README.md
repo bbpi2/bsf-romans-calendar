@@ -47,17 +47,21 @@ First time on a computer: run `npm install`. First publish: in the repo, open Se
 
 ### events.csv
 
-Header: `date,startTime,endTime,title,place,type,leaderOnly`
+Header: `date,title,description,place,type,leaderOnly`
 
 | Column | Value |
 | --- | --- |
 | `date` | `YYYY-MM-DD` |
-| `startTime`, `endTime` | 24-hour `HH:MM`, optional. `endTime` shows only with a `startTime` |
 | `title`, `place` | Text. Quote a value that contains a comma |
+| `description` | Optional extra line on the event tile. Quote it if it contains a comma |
 | `type` | `Community`, `Music` or `Workshop` |
 | `leaderOnly` | `TRUE` hides the event from members. `FALSE` or empty shows it |
 
 The filter buttons come from `place`, so spell each location the same way every time. For one event at two locations, write `Town Hall / Library` (with spaces around the slash).
+
+The banners in `docs/images/` are resized copies of the originals in `assets/`, and the page colors are taken from them.
+
+Each page follows the device's light or dark setting. The button in the top right switches theme, and that browser remembers it.
 
 Past events are hidden automatically, using the `Australia/Melbourne` time zone.
 

@@ -1,6 +1,6 @@
-date,startTime,endTime,title,place,type
-2026-12-12,,,Winter Makers Market,Town Hall,Community
-2026-12-18,19:30,,Jazz Night,The Blue Room,Music
-2027-01-09,,,Intro to Web Design,"Library, Room 2",Workshop
-2027-01-23,,,Acoustic Sessions,Corner Café,Music
-2027-02-06,,,Neighbourhood Clean-up,Riverside Park,Community
+date,startTime,endTime,title,description,place,type
+2026-12-12,,,Winter Makers Market,,Town Hall,Community
+2026-12-18,19:30,,Jazz Night,"Test description: bring a friend, and arrive 10 minutes early.",The Blue Room,Music
+2027-01-09,,,Intro to Web Design,,"Library, Room 2",Workshop
+2027-01-23,,,Acoustic Sessions,,Corner Café,Music
+2027-02-06,,,Neighbourhood Clean-up,,Riverside Park,Community
