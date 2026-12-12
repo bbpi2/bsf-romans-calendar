@@ -1,2 +1,94 @@
 # bsf-romans-calendar
+
 Webpage view of BSF Romans Calendar for 2027.
+
+The site has a **Member** page (open) and a **Leader** page (password, includes leader-only events). It is published with GitHub Pages at <https://bbpi2.github.io/bsf-romans-calendar/>.
+
+## How it works
+
+```mermaid
+flowchart TD
+    subgraph local["Your computer (private)"]
+        csv["events.csv"]
+        build["build.mjs<br/>(npm run build)"]
+    end
+
+    subgraph pages["docs/ (public, served by GitHub Pages)"]
+        members["data/members.csv<br/>member events only"]
+        leaders["data/leaders.json<br/>all events, encrypted"]
+        index["index.html"]
+        member["member.html"]
+        leader["leader.html"]
+        js["calendar.js<br/>draws the list and location filters"]
+    end
+
+    csv --> build
+    password(["Leader password"]) --> build
+    build -- "drops leaderOnly rows" --> members
+    build -- "encrypts everything" --> leaders
+
+    index -- "Member button" --> member
+    index -- "Leader button" --> leader
+    members --> member
+    leaders -- "decrypted in the browser<br/>with the password" --> leader
+    member --> js
+    leader --> js
+```
+
+`events.csv` never leaves your computer. Only the contents of `docs/` are shown on the website.
+
+## Update events
+
+1. Edit `events.csv`. It stays on your computer and is never committed.
+2. Run `npm run build` and type the leader password twice.
+3. Commit and push `docs/`.
+
+First time on a computer: run `npm install`. First publish: in the repo, open Settings > Pages, choose "Deploy from a branch", then `main` and `/docs`.
+
+### events.csv
+
+Header: `date,startTime,endTime,title,place,type,leaderOnly`
+
+| Column | Value |
+| --- | --- |
+| `date` | `YYYY-MM-DD` |
+| `startTime`, `endTime` | 24-hour `HH:MM`, optional. `endTime` shows only with a `startTime` |
+| `title`, `place` | Text. Quote a value that contains a comma |
+| `type` | `Community`, `Music` or `Workshop` |
+| `leaderOnly` | `TRUE` hides the event from members. `FALSE` or empty shows it |
+
+The filter buttons come from `place`, so spell each location the same way every time. For one event at two locations, write `Town Hall / Library` (with spaces around the slash).
+
+Past events are hidden automatically, using the `Australia/Melbourne` time zone.
+
+If `events.csv` is lost, `node build.mjs --restore` recreates it from the last build with the leader password.
+
+## Preview
+
+Run `npm run preview`, then open <http://localhost:8000>. The Leader page can only unlock over HTTPS or on this computer (`localhost` or `127.0.0.1`), not at `[::]` or a network IP address.
+
+## Decisions
+
+Made while planning with Claude Code, December 2026.
+
+| Decision | Reason |
+| --- | --- |
+| GitHub Pages from a public repo | The repo already lives on GitHub, and public Pages is free |
+| `events.csv` is not committed | The repo is public, so committing it would expose leader events |
+| Leader data is encrypted, not just hidden behind a prompt | A browser-only password check can be bypassed by downloading the data file |
+| Build locally, not in CI | CI would need the plaintext CSV in the repo |
+| One CSV with a `leaderOnly` column | One place to edit. Leaders see everything, members see a subset |
+| `id` and `endDate` columns removed | Nothing used `id`, and events are single-day |
+| The build stops on a bad header or `leaderOnly` value | A typo should not publish a leader event |
+
+Encryption is AES-256-GCM with a PBKDF2-SHA256 key (600,000 iterations). The password is not stored anywhere.
+
+## Security limitations
+
+The Leader page keeps casual readers out, but it is not a login system. Don't put anything sensitive in `events.csv`, such as home addresses, phone numbers or meeting passcodes.
+
+- All leaders share one password, so access can't be tracked or removed for one person.
+- The encrypted file is public, so anyone can try guessing the password offline. Use a passphrase of four or more random words.
+- Changing the password protects later builds only. Older versions in git history, or already downloaded, still open with the old one.
+- Leader events must not be named elsewhere in the repo, including commit messages.
+- `events.csv` is not in git. Keep your own backup.

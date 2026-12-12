@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Member events · BSF Romans</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <a class="back" href="./">← Back</a>
+  <h1>Upcoming events</h1>
+  <nav aria-label="Filter by location"></nav>
+  <div id="list"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5/papaparse.min.js"></script>
+<script type="module">
+  // The timestamp stops the browser reusing an old copy of the script.
+  const calendar = import(`./calendar.js?t=${Date.now()}`);
+
+  fetch("data/members.csv", { cache: "no-cache" })
+    .then(res => {
+      if (!res.ok) throw new Error(`members.csv returned ${res.status}`);
+      return res.text();
+    })
+    .then(async csv => (await calendar).showCalendar(csv))
+    .catch(err => {
+      console.error(err);
+      list.textContent = "Couldn't load events.";
+    });
+</script>
+</body>
+</html>

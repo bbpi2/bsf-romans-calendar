@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leader events · BSF Romans</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <a class="back" href="./">← Back</a>
+  <h1>Leader events</h1>
+  <form>
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button>Unlock</button>
+    <p id="status" role="status"></p>
+  </form>
+  <nav aria-label="Filter by location"></nav>
+  <div id="list"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5/papaparse.min.js"></script>
+<script type="module">
+  const form = document.querySelector("form");
+  const status = document.querySelector("#status");
+  const bytes = base64 => Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+
+  async function decrypt(file, password) {
+    const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", hash: "SHA-256", salt: bytes(file.salt), iterations: file.iterations },
+      material, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(file.iv) }, key, bytes(file.data));
+    return new TextDecoder().decode(plain);
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    // Browsers only offer decryption over HTTPS or on localhost.
+    if (!crypto.subtle) {
+      status.textContent = "Open this page over https or at http://localhost to unlock.";
+      return;
+    }
+    const button = form.querySelector("button");
+    button.disabled = true;
+    status.textContent = "Unlocking…";
+    try {
+      const res = await fetch("data/leaders.json", { cache: "no-cache" });
+      if (!res.ok) throw new Error(`leaders.json returned ${res.status}`);
+      const csv = await decrypt(await res.json(), form.password.value);
+      // The timestamp stops the browser reusing an old copy of the script.
+      const { showCalendar } = await import(`./calendar.js?t=${Date.now()}`);
+      form.hidden = true;
+      showCalendar(csv);
+    } catch (err) {
+      console.error(err);
+      // AES-GCM throws OperationError when the key is wrong.
+      status.textContent = err.name === "OperationError" ? "Wrong password." : "Couldn't load events.";
+      button.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

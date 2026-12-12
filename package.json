@@ -1,0 +1,12 @@
+{
+  "name": "bsf-romans-calendar",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "preview": "python3 -m http.server -b 127.0.0.1 -d docs 8000"
+  },
+  "dependencies": {
+    "papaparse": "^5.7.1"
+  }
+}
