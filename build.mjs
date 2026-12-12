@@ -61,7 +61,7 @@ async function build() {
 
   const fields = HEADER.filter(f => f !== "leaderOnly");
   const members = rows.filter(r => r.leaderOnly.trim().toUpperCase() !== "TRUE");
-  const membersCsv = Papa.unparse({ fields, data: members.map(r => fields.map(f => r[f])) });
+  const membersCsv = Papa.unparse({ fields, data: members.map(r => fields.map(f => r[f])) }, { newline: "\n" });
 
   const salt = randomBytes(16);
   const iv = randomBytes(12);

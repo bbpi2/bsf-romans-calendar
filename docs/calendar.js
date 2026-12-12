@@ -2,7 +2,7 @@
 const TIMEZONE = "Australia/Melbourne"; // time zone of the events
 // Date box color and the text color on it, per event type.
 const INK = "#252a24";
-const colors = { Community:["#9daa90", INK], Music:["#9cb1bc", INK], Workshop:["#a85445", "#fff"] };
+const colors = { "Class Meeting":["#a85445", "#fff"], "Leader's Meeting":["#9cb1bc", INK], "Leader's Fellowship":["#9daa90", INK], "All Class Fellowship":["#bba387", INK], "Group Fellowship":["#515b68", "#fff"], "Finance Report":[INK, "#f7eedf"], "Staff Meeting":["#8a6a4a", "#fff"] };
 const OTHER = ["#bba387", INK];
 
 const nav = document.querySelector("nav");

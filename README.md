@@ -54,7 +54,7 @@ Header: `date,title,description,place,type,leaderOnly`
 | `date` | `YYYY-MM-DD` |
 | `title`, `place` | Text. Quote a value that contains a comma |
 | `description` | Optional extra line on the event tile. Quote it if it contains a comma |
-| `type` | `Community`, `Music` or `Workshop` |
+| `type` | `Class Meeting`, `Leader's Meeting`, `Leader's Fellowship`, `All Class Fellowship`, `Group Fellowship`, `Finance Report` or `Staff Meeting`. Another value works too, and gets a tan card color |
 | `leaderOnly` | `TRUE` hides the event from members. `FALSE` or empty shows it |
 
 The filter buttons come from `place`, so spell each location the same way every time. For one event at two locations, write `Town Hall / Library` (with spaces around the slash).
