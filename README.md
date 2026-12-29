@@ -19,10 +19,14 @@ flowchart TD
         index["index.html"]
         member["member.html"]
         leader["leader.html"]
+        photo["data/photo.json<br/>photo, encrypted"]
         js["calendar.js<br/>draws the tiles, list and location filters"]
     end
 
     csv --> build
+    jpg["sean-toly.jpg"] --> build
+    build -- "encrypts" --> photo
+    photo --> leader
     password(["Leader password"]) --> build
     build -- "drops leaderOnly rows" --> members
     build -- "encrypts everything" --> leaders
@@ -35,7 +39,65 @@ flowchart TD
     leader --> js
 ```
 
-`events.csv` never leaves your computer. Only the contents of `docs/` are shown on the website.
+`events.csv` and `sean-toly.jpg` are never committed. Only the contents of `docs/` are shown on the website.
+
+## When each script runs
+
+Scripts run on your computer when you type a command, and in the visitor's browser when a page opens. GitHub runs none of them; it only serves the files in `docs/`.
+
+```text
+YOUR COMPUTER (only when you type a command)
+
+  npm run build ────► build.mjs ──reads── events.csv
+                          │
+                          ├──► docs/data/members.json   (member events)
+                          ├──► docs/data/leaders.json   (all events, encrypted)
+                          └──► docs/data/photo.json     (photo, encrypted)
+
+  npm test ─────────► build.test.mjs ──► runs build.mjs on made-up events
+
+  npm run preview ──► Python web server (runs none of these scripts itself)
+
+        │  git commit + push
+        ▼
+GITHUB PAGES (serves docs/, runs nothing)
+        │
+        ▼
+VISITOR'S BROWSER (every time a page opens)
+
+  index.html ───► theme.js
+
+  member.html ──► theme.js
+              └─► script in page ──► fetch members.json ──► calendar.js
+                                                            draws events
+
+  leader.html ──► theme.js
+              └─► script in page ──► waits for password
+                                          │ Unlock clicked
+                                          ▼
+                                     fetch leaders.json and photo.json, decrypt
+                                          │
+                          wrong ◄─────────┴─────────► right
+                     "Wrong password."            shows the photo
+                                                        │ photo clicked
+                                                        ▼
+                                                  calendar.js draws events
+```
+
+| Script | When it runs |
+| --- | --- |
+| `build.mjs` | On `npm run build`, needed after every change to `events.csv`. Also on `node build.mjs --restore` |
+| `build.test.mjs` | On `npm test`. It never touches the real events |
+| `docs/theme.js` | First on all three pages, before anything is drawn. Again when the theme button is clicked or the device setting changes |
+| Script in `member.html` | As soon as the page has loaded |
+| Script in `leader.html` | Loads with the page, but fetches and decrypts only when Unlock is clicked |
+| `docs/calendar.js` | Once the events are ready: straight away for members; for leaders, after the right password and a click on the photo. Clicking a location redraws the list |
+
+Countdowns and hiding past events happen in the browser, so they stay correct without a new build.
+
+## Photo
+
+After unlocking, the Leader page shows `sean-toly.jpg`; clicking it opens the calendar. Keep the file beside `events.csv` and keep your own backup, as `--restore` recovers only the events. Run `npm run build` after changing it.
 
 ## Update events
 

@@ -13,11 +13,14 @@ const CSV = `${HEADER}
 2030-01-14,Blank Means Open,,Hall,Class,FALSE
 `;
 
+const PHOTO = "made-up photo bytes";
+
 let dir, csv, out;
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "calendar-"));
   csv = join(dir, "events.csv");
   out = join(dir, "data");
+  writeFileSync(join(dir, "sean-toly.jpg"), PHOTO);
 });
 afterEach(() => rmSync(dir, { recursive: true }));
 
@@ -32,8 +35,10 @@ const build = (text, password) => {
 test("leader events are never published in plain text", () => {
   const result = build(CSV);
   assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(readdirSync(out).sort(), ["leaders.json", "members.json"]);
+  assert.deepEqual(readdirSync(out).sort(), ["leaders.json", "members.json", "photo.json"]);
   for (const file of readdirSync(out)) assert.doesNotMatch(readFileSync(join(out, file), "utf8"), /Secret|leaderOnly/);
+  const photo = readFileSync(join(out, "photo.json"), "utf8");
+  for (const plain of [PHOTO, Buffer.from(PHOTO).toString("base64")]) assert.ok(!photo.includes(plain));
 
   const members = JSON.parse(readFileSync(join(out, "members.json"), "utf8"));
   assert.deepEqual(members.map(e => e.title), ["Open Event", "Blank Means Open"]);
@@ -43,6 +48,14 @@ test("an empty leaderOnly is open, and TRUE works in any case", () => {
   build(`${HEADER}\n2030-01-07,Open,,Hall,Class,\n2030-01-08,Hidden,,Hall,Class, true \n`);
   const members = JSON.parse(readFileSync(join(out, "members.json"), "utf8"));
   assert.deepEqual(members.map(e => e.title), ["Open"]);
+});
+
+test("a missing photo stops the build and writes nothing", () => {
+  rmSync(join(dir, "sean-toly.jpg"));
+  const result = build(CSV);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Photo not found/);
+  assert.equal(existsSync(out), false);
 });
 
 test("restore recreates the CSV, but only with the right password", () => {

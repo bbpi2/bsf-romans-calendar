@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Leader events · BSF Romans</title>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 <script src="theme.js?v=5"></script>
 </head>
 <body>
@@ -21,6 +21,10 @@
     <button>Unlock</button>
     <p id="status" role="status"></p>
   </form>
+  <section id="welcome" hidden>
+    <p>Please click on Sean or Toly to continue...</p>
+    <button type="button"><img alt="Sean or Toly"></button>
+  </section>
   <section id="next" hidden></section>
   <nav aria-label="Filter by location"></nav>
   <div id="list"></div>
@@ -29,6 +33,8 @@
 <script type="module">
   const form = document.querySelector("form");
   const status = document.querySelector("#status");
+  const heading = document.querySelector("h1");
+  const welcome = document.querySelector("#welcome");
   const bytes = base64 => Uint8Array.from(atob(base64), c => c.charCodeAt(0));
 
   async function decrypt(file, password) {
@@ -37,7 +43,13 @@
       { name: "PBKDF2", hash: "SHA-256", salt: bytes(file.salt), iterations: file.iterations },
       material, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
     const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(file.iv) }, key, bytes(file.data));
-    return JSON.parse(new TextDecoder().decode(plain));
+    return plain;
+  }
+
+  async function load(name, password) {
+    const res = await fetch(`data/${name}`, { cache: "no-cache" });
+    if (!res.ok) throw new Error(`${name} returned ${res.status}`);
+    return decrypt(await res.json(), password);
   }
 
   form.addEventListener("submit", async event => {
@@ -51,13 +63,32 @@
     button.disabled = true;
     status.textContent = "Unlocking…";
     try {
-      const res = await fetch("data/leaders.json", { cache: "no-cache" });
-      if (!res.ok) throw new Error(`leaders.json returned ${res.status}`);
-      const rows = await decrypt(await res.json(), form.password.value);
+      const password = form.password.value;
+      const [events, photo] = await Promise.all([load("leaders.json", password), load("photo.json", password)]);
+      const rows = JSON.parse(new TextDecoder().decode(events));
       // The timestamp stops the browser reusing an old copy of the script.
       const { showCalendar } = await import(`./calendar.js?t=${Date.now()}`);
       form.hidden = true;
-      showCalendar(rows);
+      heading.hidden = true;
+      const picture = welcome.querySelector("img");
+      // The cursor is cut from the decrypted photo, so no readable copy is published.
+      picture.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 48;
+        canvas.getContext("2d").drawImage(picture, 215, 70, 310, 310, 0, 0, 48, 48); // the face
+        const style = document.createElement("style");
+        style.textContent = `* { cursor: url(${canvas.toDataURL()}) 24 24, auto !important; }`;
+        document.head.append(style);
+      };
+      picture.src = URL.createObjectURL(new Blob([photo], { type: "image/jpeg" }));
+      welcome.querySelector("button").onclick = () => {
+        welcome.hidden = true;
+        heading.hidden = false;
+        URL.revokeObjectURL(picture.src);
+        showCalendar(rows);
+      };
+      welcome.hidden = false;
+      welcome.querySelector("button").focus();
     } catch (err) {
       console.error(err);
       // AES-GCM throws OperationError when the key is wrong.

@@ -31,6 +31,11 @@ a { color:inherit; }
 form { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 input { font:inherit; padding:6px 16px; border-radius:99px; border:1px solid color-mix(in srgb,var(--text) 18%,transparent); background:var(--card); color:var(--text); }
 form p { flex-basis:100%; }
+#welcome { text-align:center; }
+#welcome p { margin-bottom:16px; font-size:1.3rem; font-weight:700; color:var(--text); }
+#welcome button { padding:0; border:0; border-radius:18px; overflow:hidden; }
+#welcome button:focus-visible { outline:3px solid var(--primary); outline-offset:3px; }
+#welcome img { display:block; max-width:100%; max-height:70vh; }
 #next { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; margin-bottom:24px; }
 .tile { display:flex; gap:16px; align-items:center; padding:16px; border-left:6px solid var(--accent); }
 .tile > div:last-child { min-width:0; }
