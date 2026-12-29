@@ -86,7 +86,8 @@
         // Pop the face up where the reader taps. iPhones don't send taps on plain text to document, so listen on main.
         const popup = face(192);
         document.querySelector("main").addEventListener("click", tap => {
-          if (!tap.detail) return; // keyboard presses have no position
+          // Calendar only: not on the photo screen, including the tap that leaves it. Keyboard presses have no position.
+          if (!tap.detail || !welcome.hidden || welcome.contains(tap.target)) return;
           const img = document.createElement("img");
           img.src = popup;
           img.alt = "";
