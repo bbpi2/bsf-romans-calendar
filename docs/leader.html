@@ -71,14 +71,29 @@
       form.hidden = true;
       heading.hidden = true;
       const picture = welcome.querySelector("img");
-      // The cursor is cut from the decrypted photo, so no readable copy is published.
+      // The face is cut from the decrypted photo, so no readable copy is published.
       picture.onload = () => {
-        const canvas = document.createElement("canvas");
-        canvas.width = canvas.height = 48;
-        canvas.getContext("2d").drawImage(picture, 215, 70, 310, 310, 0, 0, 48, 48); // the face
+        const face = size => {
+          const canvas = document.createElement("canvas");
+          canvas.width = canvas.height = size;
+          canvas.getContext("2d").drawImage(picture, 215, 70, 310, 310, 0, 0, size, size);
+          return canvas.toDataURL();
+        };
         const style = document.createElement("style");
-        style.textContent = `* { cursor: url(${canvas.toDataURL()}) 24 24, auto !important; }`;
+        style.textContent = `* { cursor: url(${face(48)}) 24 24, auto !important; }`;
         document.head.append(style);
+
+        // Pop the face up where the reader taps. iPhones don't send taps on plain text to document, so listen on main.
+        const popup = face(192);
+        document.querySelector("main").addEventListener("click", tap => {
+          if (!tap.detail) return; // keyboard presses have no position
+          const img = document.createElement("img");
+          img.src = popup;
+          img.alt = "";
+          img.style.cssText = `position:fixed; left:${tap.clientX - 48}px; top:${tap.clientY - 48}px; width:96px; height:96px; border-radius:50%; pointer-events:none;`;
+          document.body.append(img);
+          img.animate([{ opacity: 1 }, { opacity: 1, offset: .6 }, { opacity: 0 }], 800).onfinish = () => img.remove();
+        });
       };
       picture.src = URL.createObjectURL(new Blob([photo], { type: "image/jpeg" }));
       welcome.querySelector("button").onclick = () => {
